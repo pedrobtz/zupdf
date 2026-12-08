@@ -86,7 +86,11 @@
   [`pdf_page_images()`](https://pedrobtz.github.io/zupdf/reference/pdf_page_images.md)
   a page’s images;
   [`pdf_image()`](https://pedrobtz.github.io/zupdf/reference/pdf_image.md)
-  reads an image’s samples, or a `nativeRaster` for 8-bit RGB and grey.
+  reads an image’s samples, or a `nativeRaster` for 8-bit RGB and grey,
+  including the CalRGB and CalGray images
+  [`pdf_image_new()`](https://pedrobtz.github.io/zupdf/reference/pdf_image_new.md)
+  writes from PNG files
+  ([\#79](https://github.com/pedrobtz/zupdf/issues/79)).
 - [`pdf_objects()`](https://pedrobtz.github.io/zupdf/reference/pdf_objects.md)
   lists every object;
   [`pdf_object()`](https://pedrobtz.github.io/zupdf/reference/pdf_object.md)
@@ -102,12 +106,16 @@
   [`pdf_close()`](https://pedrobtz.github.io/zupdf/reference/pdf_close.md)
   closes it.
 - [`pdf_meta()`](https://pedrobtz.github.io/zupdf/reference/pdf_meta.md)
-  reads the version, page count, information dictionary, identifier,
+  reads the version, page count, information dictionary (whole, even
+  past a U+0000 in a UTF-16 string,
+  [\#86](https://github.com/pedrobtz/zupdf/issues/86)), identifier,
   encryption and permissions;
   [`pdf_pages()`](https://pedrobtz.github.io/zupdf/reference/pdf_pages.md)
   the page boxes, rotation and content-stream count, with inherited
   attributes.
+- pdfio is 1.6.7, with the fixes and security advisories of 1.6.6 and
+  1.6.7 ([\#97](https://github.com/pedrobtz/zupdf/issues/97)).
 - [`zupdf_info()`](https://pedrobtz.github.io/zupdf/reference/zupdf_info.md)
-  reports the bundled pdfio (1.6.5, with its ttf library), the local
+  reports the bundled pdfio (1.6.7, with its ttf library), the local
   patches, the zlib it was linked against, the features this build lacks
   and the default limits.

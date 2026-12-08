@@ -4,9 +4,9 @@ Reads an image XObject. With `as = "raw"` the samples come back as
 bytes: decoded when the filter is `FlateDecode` or none, and as stored
 otherwise, so a JPEG (`DCTDecode`) image is its JPEG file, for
 [`jpeg::readJPEG()`](https://rdrr.io/pkg/jpeg/man/readJPEG.html). zupdf
-decodes no JPEG itself. With `as = "native"`, an 8-bit `DeviceRGB` or
-`DeviceGray` image (or `ICCBased` with 3 or 1 components) that zupdf can
-decode comes back as a `nativeRaster`, for
+decodes no JPEG itself. With `as = "native"`, an 8-bit `DeviceRGB`,
+`CalRGB`, `DeviceGray` or `CalGray` image (or `ICCBased` with 3 or 1
+components) that zupdf can decode comes back as a `nativeRaster`, for
 [`grid::grid.raster()`](https://rdrr.io/r/grid/grid.raster.html) or
 [`graphics::rasterImage()`](https://rdrr.io/r/graphics/rasterImage.html).
 

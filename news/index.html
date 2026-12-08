@@ -59,15 +59,16 @@
 <li>
 <code><a href="../reference/pdf_page_text.html">pdf_page_text()</a></code> extracts each page’s text in reading order or stream order, through ToUnicode maps, font encodings and Form XObjects, with U+FFFD and a count for characters no font maps. <code><a href="../reference/pdf_page_tokens.html">pdf_page_tokens()</a></code> lists a content stream’s tokens.</li>
 <li>
-<code><a href="../reference/pdf_font_table.html">pdf_font_table()</a></code> lists the fonts; <code><a href="../reference/pdf_page_images.html">pdf_page_images()</a></code> a page’s images; <code><a href="../reference/pdf_image.html">pdf_image()</a></code> reads an image’s samples, or a <code>nativeRaster</code> for 8-bit RGB and grey.</li>
+<code><a href="../reference/pdf_font_table.html">pdf_font_table()</a></code> lists the fonts; <code><a href="../reference/pdf_page_images.html">pdf_page_images()</a></code> a page’s images; <code><a href="../reference/pdf_image.html">pdf_image()</a></code> reads an image’s samples, or a <code>nativeRaster</code> for 8-bit RGB and grey, including the CalRGB and CalGray images <code><a href="../reference/pdf_image_new.html">pdf_image_new()</a></code> writes from PNG files (<a href="https://github.com/pedrobtz/zupdf/issues/79" class="external-link">#79</a>).</li>
 <li>
 <code><a href="../reference/pdf_objects.html">pdf_objects()</a></code> lists every object; <code><a href="../reference/pdf_object.html">pdf_object()</a></code> reads one object’s value as R values, with marker classes for names (<code>pdf_name</code>), references (<code>pdf_ref</code>) and byte strings (<code>pdf_binary</code>); <code><a href="../reference/pdf_stream.html">pdf_stream()</a></code> reads a stream, decoded (FlateDecode) or as stored, bounded by <code>max_stream</code>.</li>
 <li>
 <code><a href="../reference/pdf_open.html">pdf_open()</a></code> opens a PDF from a path, a raw vector or a connection, with an optional password (a string, or a function called only when the file needs one), under limits on input size, object count and page count. <code><a href="../reference/pdf_close.html">pdf_close()</a></code> closes it.</li>
 <li>
-<code><a href="../reference/pdf_meta.html">pdf_meta()</a></code> reads the version, page count, information dictionary, identifier, encryption and permissions; <code><a href="../reference/pdf_pages.html">pdf_pages()</a></code> the page boxes, rotation and content-stream count, with inherited attributes.</li>
+<code><a href="../reference/pdf_meta.html">pdf_meta()</a></code> reads the version, page count, information dictionary (whole, even past a U+0000 in a UTF-16 string, <a href="https://github.com/pedrobtz/zupdf/issues/86" class="external-link">#86</a>), identifier, encryption and permissions; <code><a href="../reference/pdf_pages.html">pdf_pages()</a></code> the page boxes, rotation and content-stream count, with inherited attributes.</li>
+<li>pdfio is 1.6.7, with the fixes and security advisories of 1.6.6 and 1.6.7 (<a href="https://github.com/pedrobtz/zupdf/issues/97" class="external-link">#97</a>).</li>
 <li>
-<code><a href="../reference/zupdf_info.html">zupdf_info()</a></code> reports the bundled pdfio (1.6.5, with its ttf library), the local patches, the zlib it was linked against, the features this build lacks and the default limits.</li>
+<code><a href="../reference/zupdf_info.html">zupdf_info()</a></code> reports the bundled pdfio (1.6.7, with its ttf library), the local patches, the zlib it was linked against, the features this build lacks and the default limits.</li>
 </ul></div>
   </main></div>
 

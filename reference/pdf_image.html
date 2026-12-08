@@ -3,14 +3,16 @@
 bytes: decoded when the filter is FlateDecode or none, and as stored
 otherwise, so a JPEG (DCTDecode) image is its JPEG file, for
 jpeg::readJPEG(). zupdf decodes no JPEG itself. With as = &quot;native&quot;,
-an 8-bit DeviceRGB or DeviceGray image (or ICCBased with 3 or 1
-components) that zupdf can decode comes back as a nativeRaster, for
+an 8-bit DeviceRGB, CalRGB, DeviceGray or CalGray image (or
+ICCBased with 3 or 1 components) that zupdf can decode comes back as a
+nativeRaster, for
 grid::grid.raster() or graphics::rasterImage()."><meta property="og:description" content="Reads an image XObject. With as = &quot;raw&quot; the samples come back as
 bytes: decoded when the filter is FlateDecode or none, and as stored
 otherwise, so a JPEG (DCTDecode) image is its JPEG file, for
 jpeg::readJPEG(). zupdf decodes no JPEG itself. With as = &quot;native&quot;,
-an 8-bit DeviceRGB or DeviceGray image (or ICCBased with 3 or 1
-components) that zupdf can decode comes back as a nativeRaster, for
+an 8-bit DeviceRGB, CalRGB, DeviceGray or CalGray image (or
+ICCBased with 3 or 1 components) that zupdf can decode comes back as a
+nativeRaster, for
 grid::grid.raster() or graphics::rasterImage()."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -58,8 +60,9 @@ grid::grid.raster() or graphics::rasterImage()."></head><body>
 bytes: decoded when the filter is <code>FlateDecode</code> or none, and as stored
 otherwise, so a JPEG (<code>DCTDecode</code>) image is its JPEG file, for
 <code><a href="https://rdrr.io/pkg/jpeg/man/readJPEG.html" class="external-link">jpeg::readJPEG()</a></code>. zupdf decodes no JPEG itself. With <code>as = "native"</code>,
-an 8-bit <code>DeviceRGB</code> or <code>DeviceGray</code> image (or <code>ICCBased</code> with 3 or 1
-components) that zupdf can decode comes back as a <code>nativeRaster</code>, for
+an 8-bit <code>DeviceRGB</code>, <code>CalRGB</code>, <code>DeviceGray</code> or <code>CalGray</code> image (or
+<code>ICCBased</code> with 3 or 1 components) that zupdf can decode comes back as a
+<code>nativeRaster</code>, for
 <code><a href="https://rdrr.io/r/grid/grid.raster.html" class="external-link">grid::grid.raster()</a></code> or <code><a href="https://rdrr.io/r/graphics/rasterImage.html" class="external-link">graphics::rasterImage()</a></code>.</p>
     </div>
 
