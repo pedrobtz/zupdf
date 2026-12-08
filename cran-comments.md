@@ -8,14 +8,14 @@ no system library beyond zlib, which R itself requires.
 
 ## Test environments
 
-* local macOS (x86_64), R 4.5.2
+* local macOS (x86_64), R 4.6.2
 * GitHub Actions: macOS-latest, windows-latest and ubuntu-latest (R
   release), ubuntu-latest (R oldrel-1), windows-latest (R-devel)
-* R-hub containers, R-devel: `clang23`, `ubuntu-clang`, `ubuntu-gcc16`,
-  `nosuggests`, `nold`
+* Containers matching CRAN's r-devel Debian flavours: `clang23`,
+  `ubuntu-clang`, `ubuntu-gcc16`, `nosuggests`, `nold`
 * UBSan, ASan, valgrind, LTO, gctorture, rchk and `-fanalyzer`
 * libFuzzer with ASan and UBSan over the parser and text extraction,
-  30 minutes nightly
+  in 30-minute runs
 
 ## R CMD check results
 
