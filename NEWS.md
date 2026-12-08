@@ -1,4 +1,4 @@
-# zupdf 0.1.0
+# zupdf (development version)
 
 * First release: reads, assembles and writes PDF files through a bundled
   copy of pdfio, with no system library beyond zlib.
