@@ -2,8 +2,8 @@ test_that("the pinned pdfio is the one linked", {
   # Literals, because tools/ is not installed: bumping pdfio means changing
   # tools/update-pdfio's input, src/zpd_info.c and these lines together.
   info <- zupdf_info()
-  expect_identical(info$pdfio_version, "1.6.5")
-  expect_identical(.Call(zupdf_build_info)$pdfio_header_version, "1.6.5")
+  expect_identical(info$pdfio_version, "1.6.7")
+  expect_identical(.Call(zupdf_build_info)$pdfio_header_version, "1.6.7")
 })
 
 test_that("the patch series is the one in tools/patches", {
@@ -14,15 +14,10 @@ test_that("the patch series is the one in tools/patches", {
       "0002-no-stdio",
       "0003-date-buffer",
       "0004-undefined-behaviour",
-      "0005-unsigned-shifts",
       "0006-dict-getstring",
       "0007-number-casts",
-      "0008-repair-loop",
       "0009-index-cast",
       "0010-ttf-callbacks",
-      "0011-object-value-leak",
-      "0012-trailer-value-leak",
-      "0013-objstm-value-leak",
       "0014-date-utc",
       "0015-copy-depth",
       "0016-object-limit",
@@ -67,5 +62,5 @@ test_that("pdf_open()'s default limits are the ones zupdf_info() reports", {
 })
 
 test_that("zupdf_info() prints without error", {
-  expect_output(print(zupdf_info()), "pdfio:       1.6.5", fixed = TRUE)
+  expect_output(print(zupdf_info()), "pdfio:       1.6.7", fixed = TRUE)
 })

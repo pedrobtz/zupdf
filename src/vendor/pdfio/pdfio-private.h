@@ -78,16 +78,6 @@ static inline size_t _pdfioToSize(double d)
   return (d != d || d <= 0.0) ? 0 : d >= max ? (size_t)max : (size_t)d;
 }
 
-static inline int _pdfioToInt(double d)
-{
-  return (d != d) ? 0 : d <= (double)INT_MIN ? INT_MIN : d >= (double)INT_MAX ? INT_MAX : (int)d;
-}
-
-static inline off_t _pdfioToOff(double d)
-{
-  return (d != d || d <= 0.0) ? 0 : d >= 9007199254740992.0 ? (off_t)9007199254740992.0 : (off_t)d;
-}
-
 
 //
 // Visibility and other annotations...
@@ -409,6 +399,7 @@ extern ssize_t		_pdfio_vsnprintf(pdfio_file_t *pdf, char *buffer, size_t bufsize
 extern bool		_pdfioArrayDecrypt(pdfio_file_t *pdf, pdfio_obj_t *obj, pdfio_array_t *a, size_t depth) _PDFIO_INTERNAL;
 extern void		_pdfioArrayDebug(pdfio_array_t *a, FILE *fp) _PDFIO_INTERNAL;
 extern void		_pdfioArrayDelete(pdfio_array_t *a) _PDFIO_INTERNAL;
+extern size_t		_pdfioArrayGetSize(pdfio_array_t *a, size_t n) _PDFIO_INTERNAL;
 extern _pdfio_value_t	*_pdfioArrayGetValue(pdfio_array_t *a, size_t n) _PDFIO_INTERNAL;
 extern pdfio_array_t	*_pdfioArrayRead(pdfio_file_t *pdf, pdfio_obj_t *obj, _pdfio_token_t *ts, size_t depth) _PDFIO_INTERNAL;
 extern bool		_pdfioArrayWrite(pdfio_array_t *a, pdfio_obj_t *obj) _PDFIO_INTERNAL;
@@ -433,6 +424,8 @@ extern bool		_pdfioCryptoUnlock(pdfio_file_t *pdf, pdfio_password_cb_t password_
 extern bool		_pdfioDictDecrypt(pdfio_file_t *pdf, pdfio_obj_t *obj, pdfio_dict_t *dict, size_t depth) _PDFIO_INTERNAL;
 extern void		_pdfioDictDebug(pdfio_dict_t *dict, FILE *fp) _PDFIO_INTERNAL;
 extern void		_pdfioDictDelete(pdfio_dict_t *dict) _PDFIO_INTERNAL;
+extern int		_pdfioDictGetInteger(pdfio_dict_t *dict, const char *key) _PDFIO_INTERNAL;
+extern size_t		_pdfioDictGetSize(pdfio_dict_t *dict, const char *key) _PDFIO_INTERNAL;
 extern _pdfio_value_t	*_pdfioDictGetValue(pdfio_dict_t *dict, const char *key) _PDFIO_INTERNAL;
 extern pdfio_dict_t	*_pdfioDictRead(pdfio_file_t *pdf, pdfio_obj_t *obj, _pdfio_token_t *ts, size_t depth) _PDFIO_INTERNAL;
 extern bool		_pdfioDictSetValue(pdfio_dict_t *dict, const char *key, _pdfio_value_t *value) _PDFIO_INTERNAL;

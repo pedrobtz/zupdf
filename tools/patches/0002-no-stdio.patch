@@ -61,8 +61,8 @@ diff -ruN a/pdfio-dict.c b/pdfio-dict.c
 +//
  
  #include "pdfio-private.h"
- 
-@@ -210,6 +212,7 @@
+ #include <limits.h>
+@@ -211,6 +213,7 @@
  }
  
  
@@ -70,7 +70,7 @@ diff -ruN a/pdfio-dict.c b/pdfio-dict.c
  //
  // '_pdfioDictDebug()' - Dump a dictionary to stderr.
  //
-@@ -231,6 +234,7 @@
+@@ -232,6 +235,7 @@
      _pdfioValueDebug(&pair->value, fp);
    }
  }
@@ -90,7 +90,7 @@ diff -ruN a/pdfio-value.c b/pdfio-value.c
  
  #include "pdfio-private.h"
  
-@@ -245,6 +247,7 @@
+@@ -246,6 +248,7 @@
  }
  
  
@@ -98,7 +98,7 @@ diff -ruN a/pdfio-value.c b/pdfio-value.c
  //
  // '_pdfioValueDebug()' - Print the contents of a value.
  //
-@@ -313,6 +316,7 @@
+@@ -314,6 +317,7 @@
          break;
    }
  }
@@ -118,7 +118,7 @@ diff -ruN a/ttf.c b/ttf.c
  
  #ifdef _WIN32
  #  define _CRT_SECURE_NO_WARNINGS 1
-@@ -1163,8 +1165,10 @@
+@@ -1166,8 +1168,10 @@
    // to stderr...
    if (font && font->err_cb)
      (font->err_cb)(font->err_data, buffer);

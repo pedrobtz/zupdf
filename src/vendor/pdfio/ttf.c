@@ -3,14 +3,12 @@
 //
 //     https://github.com/michaelrsweet/ttf
 //
-// Copyright © 2018-2025 by Michael R Sweet.
+// Copyright © 2018-2026 by Michael R Sweet.
 //
 // Licensed under Apache License v2.0.  See the file "LICENSE" for more
 // information.
 //
 // Modified for the zupdf R package: PDFIO_NO_STDIO leaves out every write to stdio. See tools/patches/ in zupdf.
-//
-// Modified for the zupdf R package: bytes are shifted as unsigned, so a high bit cannot overflow an int (UBSan). See tools/patches/ in zupdf.
 //
 
 #ifdef _WIN32
@@ -639,7 +637,7 @@ ttfGetExtents(
   TTF_DEBUG("ttfGetExtents: width=%d\n", width);
 
   extents->bottom = size * font->y_min / font->units;
-  extents->right  = size * width / font->units + extents->left;
+  extents->right  = size * (float)width / font->units + extents->left;
   extents->top    = size * font->y_max / font->units;
 
   return (extents);
@@ -1021,6 +1019,9 @@ create_font(const char   *filename,	// I - Filename of `NULL`
     goto error;
 
   if (!read_head(font, &head))
+    goto error;
+
+  if (head.unitsPerEm == 0)
     goto error;
 
   font->units = (float)head.unitsPerEm;
@@ -2052,7 +2053,7 @@ read_post(ttf_t           *font,	// I - Font
     return (false);
 
   /* version            = */read_ulong(font);
-  post->italicAngle     = (int)read_ulong(font) / 65536.0f;
+  post->italicAngle     = (float)read_ulong(font) / 65536.0f;
   /* underlinePosition  = */read_ushort(font);
   /* underlineThickness = */read_ushort(font);
   post->isFixedPitch    = read_ulong(font);
@@ -2223,7 +2224,7 @@ read_ulong(ttf_t *font)			// I - Font
   if ((font->read_cb)(font, buffer, sizeof(buffer)) != sizeof(buffer))
     return ((unsigned)EOF);
   else
-    return (((unsigned)buffer[0] << 24) | ((unsigned)buffer[1] << 16) | ((unsigned)buffer[2] << 8) | (unsigned)buffer[3]);
+    return ((unsigned)(((unsigned)buffer[0] << 24) | ((unsigned)buffer[1] << 16) | ((unsigned)buffer[2] << 8) | (unsigned)buffer[3]));
 }
 
 

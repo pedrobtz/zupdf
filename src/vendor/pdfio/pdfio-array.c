@@ -8,6 +8,8 @@
 //
 // Modified for the zupdf R package: PDFIO_NO_STDIO leaves out every write to stdio. See tools/patches/ in zupdf.
 //
+// Modified for the zupdf R package: numbers read from a file are converted to integers with clamping, never out of range (UBSan, fuzzing). See tools/patches/ in zupdf.
+//
 
 #include "pdfio-private.h"
 
@@ -549,6 +551,30 @@ size_t					// O - Length of array
 pdfioArrayGetSize(pdfio_array_t *a)	// I - Array
 {
   return (a ? a->num_values : 0);
+}
+
+
+//
+// '_pdfioArrayGetSize()' - Get a size_t value from an array.
+//
+
+size_t					// O - Value
+_pdfioArrayGetSize(pdfio_array_t *a,	// I - Array
+                   size_t        n)	// I - Index
+{
+  size_t	sizevalue;		// Value
+  _pdfio_value_t *value;		// Pointer to value
+
+
+  if (!a || n >= a->num_values || a->values[n].type != PDFIO_VALTYPE_NUMBER)
+    return (0);
+
+  value = a->values + n;
+
+  if (value->value.number >= (double)0 && value->value.number < (double)SIZE_MAX && (double)(sizevalue = (size_t)value->value.number) == value->value.number)
+    return (sizevalue);
+  else
+    return (0);
 }
 
 

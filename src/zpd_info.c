@@ -11,7 +11,7 @@
 #include "pdfio-content.h"
 #include <zlib.h>
 
-#define ZPD_PDFIO_VERSION "1.6.5"
+#define ZPD_PDFIO_VERSION "1.6.7"
 
 /* The patch series of tools/patches/, in order, without the .patch suffix. */
 static const char *zpd_patches[] = {
@@ -19,15 +19,10 @@ static const char *zpd_patches[] = {
     "0002-no-stdio",
     "0003-date-buffer",
     "0004-undefined-behaviour",
-    "0005-unsigned-shifts",
     "0006-dict-getstring",
     "0007-number-casts",
-    "0008-repair-loop",
     "0009-index-cast",
     "0010-ttf-callbacks",
-    "0011-object-value-leak",
-    "0012-trailer-value-leak",
-    "0013-objstm-value-leak",
     "0014-date-utc",
     "0015-copy-depth",
     "0016-object-limit",
@@ -35,7 +30,7 @@ static const char *zpd_patches[] = {
     "0018-number-checks",
 };
 
-/* Features pdfio 1.7.0 adds that the 1.6.5 pin lacks (design section 9).
+/* Features pdfio 1.7.0 adds that the 1.6.7 pin lacks (design section 9).
    zupdf_info() lists them until the pin moves (D12). */
 static const char *zpd_absent[] = {
     "lzw",

@@ -136,6 +136,7 @@ copy_value(pdfio_file_t   *pdfdst,	// I - Destination PDF file
 
     case PDFIO_VALTYPE_BOOLEAN :
     case PDFIO_VALTYPE_DATE :
+    case PDFIO_VALTYPE_NULL :
     case PDFIO_VALTYPE_NUMBER :
 	*vdst = *vsrc;
         return (vdst);
@@ -952,8 +953,8 @@ get_date_time(const char *s)		// I - PDF date/time value
 
 #else
   // Count the days since 1970-01-01 in the proleptic Gregorian calendar, so
-  // the local time zone never enters: mktime() reads it, and the "timezone"
-  // correction that followed had the wrong sign...
+  // the local time zone never enters: mktime() reads it, and the correction
+  // that follows cannot undo daylight saving time exactly...
   {
     int	year  = dateval.tm_year + 1900 - (dateval.tm_mon < 2);
 					// Year, starting in March

@@ -1,19 +1,20 @@
 diff -ruN a/pdfio-file.c b/pdfio-file.c
 --- a/pdfio-file.c
 +++ b/pdfio-file.c
-@@ -20,6 +20,8 @@
+@@ -12,6 +12,8 @@
  //
- // Modified for the zupdf R package: an object already read by the repair scan has its value freed before an object stream reads it again (fuzzing, LeakSanitizer). See tools/patches/ in zupdf.
+ // Modified for the zupdf R package: an /Index entry is clamped before it becomes an object number (fuzzing). See tools/patches/ in zupdf.
  //
 +// Modified for the zupdf R package: a file can be opened with a limit on its objects, refused before they are all allocated (a small cross-reference stream can list millions). See tools/patches/ in zupdf.
 +//
  
  #include "pdfio-private.h"
  #include "pdfio-content.h"
-@@ -1132,6 +1134,29 @@
+@@ -1123,6 +1125,29 @@
+ 					// I - Password callback data, if any
      pdfio_error_cb_t    error_cb,	// I - Error callback or `NULL` for default
      void                *error_cbdata)	// I - Error callback data, if any
- {
++{
 +  return (_pdfioFileOpenMax(filename, 0, password_cb, password_cbdata, error_cb, error_cbdata));
 +}
 +
@@ -36,11 +37,10 @@ diff -ruN a/pdfio-file.c b/pdfio-file.c
 +					// I - Password callback data, if any
 +    pdfio_error_cb_t    error_cb,	// I - Error callback or `NULL` for default
 +    void                *error_cbdata)	// I - Error callback data, if any
-+{
+ {
    pdfio_file_t	*pdf;			// PDF file
    char		line[1025],		// Line from file
- 		*ptr,			// Pointer into line
-@@ -1172,6 +1197,7 @@
+@@ -1164,6 +1189,7 @@
    pdf->loc         = get_lconv();
    pdf->filename    = strdup(filename);
    pdf->mode        = _PDFIO_MODE_READ;
@@ -48,7 +48,7 @@ diff -ruN a/pdfio-file.c b/pdfio-file.c
    pdf->error_cb    = error_cb;
    pdf->error_data  = error_cbdata;
    pdf->permissions = PDFIO_PERMISSION_ALL;
-@@ -1441,6 +1467,13 @@
+@@ -1434,6 +1460,13 @@
  		current;		// Current object (center)
  
  
@@ -62,7 +62,7 @@ diff -ruN a/pdfio-file.c b/pdfio-file.c
    // Allocate memory for the object...
    if ((obj = (pdfio_obj_t *)calloc(1, sizeof(pdfio_obj_t))) == NULL)
    {
-@@ -1889,7 +1922,13 @@
+@@ -1882,7 +1915,13 @@
      number = (size_t)strtoimax(buffer, NULL, 10);
  
      if ((objs[num_objs] = pdfioFileFindObj(obj->pdf, number)) == NULL)
@@ -89,7 +89,7 @@ diff -ruN a/pdfio-private.h b/pdfio-private.h
  
  #ifndef PDFIO_PRIVATE_H
  #  define PDFIO_PRIVATE_H
-@@ -340,7 +342,8 @@
+@@ -330,7 +332,8 @@
    pdfio_dict_t	**dicts;		// Dictionaries
    size_t	num_objs,		// Number of objects
  		alloc_objs,		// Allocated objects
@@ -99,7 +99,7 @@ diff -ruN a/pdfio-private.h b/pdfio-private.h
    pdfio_obj_t	**objs,			// Objects
  		*current_obj;		// Current object being written/read
    size_t	num_objmaps,		// Number of object maps
-@@ -442,6 +445,7 @@
+@@ -435,6 +438,7 @@
  extern bool		_pdfioFileDefaultError(pdfio_file_t *pdf, const char *message, void *data) _PDFIO_INTERNAL;
  extern bool		_pdfioFileError(pdfio_file_t *pdf, const char *format, ...) _PDFIO_INTERNAL;
  extern pdfio_obj_t	*_pdfioFileFindMappedObj(pdfio_file_t *pdf, pdfio_file_t *src_pdf, size_t src_number) _PDFIO_INTERNAL;

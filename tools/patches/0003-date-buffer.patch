@@ -10,7 +10,7 @@ diff -ruN a/pdfio-content.c b/pdfio-content.c
  
  #include "pdfio-private.h"
  #include "pdfio-content.h"
-@@ -4116,7 +4118,7 @@
+@@ -4128,7 +4130,7 @@
      case PDFIO_VALTYPE_DATE :
          {
            struct tm	date;		// Date values
@@ -31,7 +31,7 @@ diff -ruN a/pdfio-value.c b/pdfio-value.c
  
  #include "pdfio-private.h"
  
-@@ -690,7 +692,7 @@
+@@ -691,7 +693,7 @@
      case PDFIO_VALTYPE_DATE :
          {
            struct tm	date;		// Date values

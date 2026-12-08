@@ -8,8 +8,6 @@
 //
 // Modified for the zupdf R package: no undefined behaviour UBSan reports: calls through function pointers of the right type, no memcpy() from NULL, no pointer arithmetic on NULL. See tools/patches/ in zupdf.
 //
-// Modified for the zupdf R package: numbers read from a file are converted to integers with clamping, never out of range (UBSan, fuzzing). See tools/patches/ in zupdf.
-//
 
 #include "pdfio-private.h"
 
@@ -241,13 +239,13 @@ _pdfioStreamCreate(
     // Flate compression
     pdfio_dict_t *params = pdfioDictGetDict(obj->value.value.dict, "DecodeParms");
 					// Decoding parameters
-    int bpc = _pdfioToInt(pdfioDictGetNumber(params, "BitsPerComponent"));
+    int bpc = _pdfioDictGetInteger(params, "BitsPerComponent");
 					// Bits per component
-    int colors = _pdfioToInt(pdfioDictGetNumber(params, "Colors"));
+    int colors = _pdfioDictGetInteger(params, "Colors");
 					// Number of colors
-    int columns = _pdfioToInt(pdfioDictGetNumber(params, "Columns"));
+    int columns = _pdfioDictGetInteger(params, "Columns");
 					// Number of columns
-    int predictor = _pdfioToInt(pdfioDictGetNumber(params, "Predictor"));
+    int predictor = _pdfioDictGetInteger(params, "Predictor");
 					// Predictory value, if any
     int status;				// ZLIB status code
 
@@ -518,13 +516,13 @@ _pdfioStreamOpen(pdfio_obj_t *obj,	// I - Object
       // Flate compression
       pdfio_dict_t *params = pdfioDictGetDict(dict, "DecodeParms");
 					// Decoding parameters
-      int bpc = _pdfioToInt(pdfioDictGetNumber(params, "BitsPerComponent"));
+      int bpc = _pdfioDictGetInteger(params, "BitsPerComponent");
 					// Bits per component
-      int colors = _pdfioToInt(pdfioDictGetNumber(params, "Colors"));
+      int colors = _pdfioDictGetInteger(params, "Colors");
 					// Number of colors
-      int columns = _pdfioToInt(pdfioDictGetNumber(params, "Columns"));
+      int columns = _pdfioDictGetInteger(params, "Columns");
 					// Number of columns
-      int predictor = _pdfioToInt(pdfioDictGetNumber(params, "Predictor"));
+      int predictor = _pdfioDictGetInteger(params, "Predictor");
 					// Predictory value, if any
       int status;			// ZLIB status
       ssize_t rbytes;			// Bytes read
@@ -800,9 +798,11 @@ pdfioStreamRead(
   while ((remaining = (size_t)(st->bufend - st->bufptr)) < bytes)
   {
     if (remaining > 0)
+    {
       memcpy(bufptr, st->bufptr, remaining);
-    bufptr += remaining;
-    bytes -= remaining;
+      bufptr += remaining;
+      bytes  -= remaining;
+    }
 
     if (bytes >= sizeof(st->buffer))
     {

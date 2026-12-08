@@ -19,7 +19,7 @@ zpd_default_limits <- function() {
 #' limits.
 #'
 #' @return A list of class `zupdf_info` with elements:
-#'   * `pdfio_version`: version of the bundled pdfio, e.g. `"1.6.5"`. Its
+#'   * `pdfio_version`: version of the bundled pdfio, e.g. `"1.6.7"`. Its
 #'     `ttf` library ships inside the same release.
 #'   * `patches`: the local patches applied to it, in order.
 #'   * `zlib_version`: version of the zlib linked at build time.
