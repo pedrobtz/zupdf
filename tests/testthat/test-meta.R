@@ -131,12 +131,13 @@ test_that("a NUL in a UTF-16 Info string does not break the file", {
   )
   path <- withr::local_tempfile(fileext = ".pdf")
   writeBin(bytes, path)
-  # The dictionary conversion maps U+0000 to U+FFFD; pdfio's own getter
-  # returns a C string, which ends at the NUL (design section 6).
-  expect_identical(suppressWarnings(pdf_info(path))$keys$Title, "A�B")
+  # The dictionary conversion maps U+0000 to U+FFFD (design section 6), and
+  # pdf_meta() reads the Info strings through it, not through pdfio's
+  # getters, whose C strings end at the NUL (#86).
+  expect_identical(suppressWarnings(pdf_info(path))$keys$Title, "A\ufffdB")
   pdf <- suppressWarnings(pdf_open(bytes))
   withr::defer(pdf_close(pdf))
-  expect_identical(pdf_meta(pdf)$title, "A")
+  expect_identical(pdf_meta(pdf)$title, "A\ufffdB")
 })
 
 test_that("encryption and permissions are reported", {

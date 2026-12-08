@@ -230,3 +230,35 @@ test_that("max_stream keeps the warnings pdfio gave reading the object", {
   expect_s3_class(w, "zupdf_warning")
   expect_identical(w$count, 1L)
 })
+
+test_that("a /Length of 2^64 reads as no data, direct or indirect (#97)", {
+  # pdfio 1.6.7 bounds a length with <= (double)SIZE_MAX, which rounds up to
+  # 2^64, so 2^64 itself reached a cast to size_t (undefined behaviour, seen
+  # by the UBSan legs); patches 0007 and 0018 make the bound strict. A
+  # length one below the data reads the stream, so the refusal is the
+  # bound's, not the file's.
+  length_pdf <- function(len, extra = NULL) {
+    objs <- list(
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>",
+      sprintf("<< /Length %s >>\nstream\nBT ET\nendstream", len)
+    )
+    if (!is.null(extra)) {
+      objs[[5L]] <- extra
+    }
+    build_pdf(objs)
+  }
+  read_len <- function(len, extra = NULL) {
+    pdf <- pdf_open(length_pdf(len, extra))
+    withr::defer(pdf_close(pdf))
+    as.vector(pdf_stream(pdf, 4))
+  }
+  huge <- "18446744073709551616"
+  direct <- read_len(huge)
+  expect_identical(direct, raw())
+  expect_warning(indirect <- read_len("5 0 R", huge), class = "zupdf_warning")
+  expect_identical(indirect, raw())
+  expect_identical(read_len("5"), charToRaw("BT ET"))
+  expect_identical(read_len("5 0 R", "5"), charToRaw("BT ET"))
+})

@@ -44,7 +44,8 @@
   lists a content stream's tokens.
 * `pdf_font_table()` lists the fonts; `pdf_page_images()` a page's images;
   `pdf_image()` reads an image's samples, or a `nativeRaster` for 8-bit RGB
-  and grey.
+  and grey, including the CalRGB and CalGray images `pdf_image_new()`
+  writes from PNG files (#79).
 * `pdf_objects()` lists every object; `pdf_object()` reads one object's
   value as R values, with marker classes for names (`pdf_name`),
   references (`pdf_ref`) and byte strings (`pdf_binary`); `pdf_stream()`
@@ -54,9 +55,12 @@
   an optional password (a string, or a function called only when the file
   needs one), under limits on input size, object count and page count.
   `pdf_close()` closes it.
-* `pdf_meta()` reads the version, page count, information dictionary,
-  identifier, encryption and permissions; `pdf_pages()` the page boxes,
+* `pdf_meta()` reads the version, page count, information dictionary
+  (whole, even past a U+0000 in a UTF-16 string, #86), identifier,
+  encryption and permissions; `pdf_pages()` the page boxes,
   rotation and content-stream count, with inherited attributes.
-* `zupdf_info()` reports the bundled pdfio (1.6.5, with its ttf library),
+* pdfio is 1.6.7, with the fixes and security advisories of 1.6.6 and
+  1.6.7 (#97).
+* `zupdf_info()` reports the bundled pdfio (1.6.7, with its ttf library),
   the local patches, the zlib it was linked against, the features this
   build lacks and the default limits.

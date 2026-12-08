@@ -9,8 +9,8 @@ diff -ruN a/pdfio-dict.c b/pdfio-dict.c
 +//
  
  #include "pdfio-private.h"
- 
-@@ -516,13 +518,11 @@
+ #include <limits.h>
+@@ -564,13 +566,11 @@
        temp[value->value.binary.datalen] = '\0';
      }
  

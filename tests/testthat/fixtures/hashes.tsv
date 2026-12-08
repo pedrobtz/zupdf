@@ -6,32 +6,35 @@
 # ubuntu-latest legs), computed in rocker/r-ver:4.5.1. 1.3.1: Rtools (CI's
 # windows-latest leg), computed in Debian trixie's r-base:4.5.1, not on
 # Windows itself. All three zlibs give the same bytes. On Windows itself,
-# font_file differs with the same zlib and is skipped there (#89).
+# font_file differs with the same zlib and is skipped there (#89). Every
+# row changed with pdfio 1.6.7 (2026-12-08), whose version is in the
+# uncompressed /Producer and XMP; the Flate output is unchanged, so the
+# rows were recomputed on macOS for all three zlibs and confirmed in CI.
 case	zlib	md5
-hello	1.2.12	727b5f52e47bd8200dcbf25f9962e073
-text	1.2.12	9fc725892e558e699cdf2e745d1ab3c5
-font_file	1.2.12	ac37f0c2cc1dc444aac4e39e21ea4bb1
-draw	1.2.12	e05d550319b568810ec98f7ad51d45f2
-image_r	1.2.12	6b85135b07f95dcd6b14bd8cce24f652
-image_file	1.2.12	8e390b73ba3abd2c560416d040fd075e
-page	1.2.12	b407a84e6a1a0973b5f846efeb697c33
-copy	1.2.12	1c25972177ed78effcdcc79b7c78135f
-meta	1.2.12	b85b0836e6d050621fae0304db0f9047
-hello	1.3	727b5f52e47bd8200dcbf25f9962e073
-text	1.3	9fc725892e558e699cdf2e745d1ab3c5
-font_file	1.3	ac37f0c2cc1dc444aac4e39e21ea4bb1
-draw	1.3	e05d550319b568810ec98f7ad51d45f2
-image_r	1.3	6b85135b07f95dcd6b14bd8cce24f652
-image_file	1.3	8e390b73ba3abd2c560416d040fd075e
-page	1.3	b407a84e6a1a0973b5f846efeb697c33
-copy	1.3	1c25972177ed78effcdcc79b7c78135f
-meta	1.3	b85b0836e6d050621fae0304db0f9047
-hello	1.3.1	727b5f52e47bd8200dcbf25f9962e073
-text	1.3.1	9fc725892e558e699cdf2e745d1ab3c5
-font_file	1.3.1	ac37f0c2cc1dc444aac4e39e21ea4bb1
-draw	1.3.1	e05d550319b568810ec98f7ad51d45f2
-image_r	1.3.1	6b85135b07f95dcd6b14bd8cce24f652
-image_file	1.3.1	8e390b73ba3abd2c560416d040fd075e
-page	1.3.1	b407a84e6a1a0973b5f846efeb697c33
-copy	1.3.1	1c25972177ed78effcdcc79b7c78135f
-meta	1.3.1	b85b0836e6d050621fae0304db0f9047
+hello	1.2.12	51a6ef8902ba5eec2acdffcbed43a038
+text	1.2.12	9488317ce9794a820818559b5f552e93
+font_file	1.2.12	f9475b7671364b61491cd53c8d18851d
+draw	1.2.12	c7910abfaa1327b2e9909a6ec3d6e27b
+image_r	1.2.12	43cbf6dd0cbe753326490ad38ac8be34
+image_file	1.2.12	29a9452501ed7a615f63975c47dff761
+page	1.2.12	91d137ff9bbe85d0dcb8e6dc0f6e691f
+copy	1.2.12	93b1e4f4cce286f195ebbb8a62994a2e
+meta	1.2.12	91cce491def732cf45cd542a8acdc14a
+hello	1.3	51a6ef8902ba5eec2acdffcbed43a038
+text	1.3	9488317ce9794a820818559b5f552e93
+font_file	1.3	f9475b7671364b61491cd53c8d18851d
+draw	1.3	c7910abfaa1327b2e9909a6ec3d6e27b
+image_r	1.3	43cbf6dd0cbe753326490ad38ac8be34
+image_file	1.3	29a9452501ed7a615f63975c47dff761
+page	1.3	91d137ff9bbe85d0dcb8e6dc0f6e691f
+copy	1.3	93b1e4f4cce286f195ebbb8a62994a2e
+meta	1.3	91cce491def732cf45cd542a8acdc14a
+hello	1.3.1	51a6ef8902ba5eec2acdffcbed43a038
+text	1.3.1	9488317ce9794a820818559b5f552e93
+font_file	1.3.1	f9475b7671364b61491cd53c8d18851d
+draw	1.3.1	c7910abfaa1327b2e9909a6ec3d6e27b
+image_r	1.3.1	43cbf6dd0cbe753326490ad38ac8be34
+image_file	1.3.1	29a9452501ed7a615f63975c47dff761
+page	1.3.1	91d137ff9bbe85d0dcb8e6dc0f6e691f
+copy	1.3.1	93b1e4f4cce286f195ebbb8a62994a2e
+meta	1.3.1	91cce491def732cf45cd542a8acdc14a

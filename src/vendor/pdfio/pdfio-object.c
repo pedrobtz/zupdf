@@ -8,13 +8,7 @@
 //
 // Modified for the zupdf R package: no undefined behaviour UBSan reports: calls through function pointers of the right type, no memcpy() from NULL, no pointer arithmetic on NULL. See tools/patches/ in zupdf.
 //
-// Modified for the zupdf R package: numbers read from a file are converted to integers with clamping, never out of range (UBSan, fuzzing). See tools/patches/ in zupdf.
-//
-// Modified for the zupdf R package: an object's own binary value is freed when the object is, and before the object is read again (fuzzing, LeakSanitizer). See tools/patches/ in zupdf.
-//
-// Modified for the zupdf R package: copying values between files is bounded in depth, so a long chain of references cannot overflow the stack. See tools/patches/ in zupdf.
-//
-// Modified for the zupdf R package: an indirect /Length is clamped before it becomes a size, and a cross-reference table's object range is checked before it is counted (UBSan, fuzzing). See tools/patches/ in zupdf.
+// Modified for the zupdf R package: an indirect /Length of 2^64 or more is refused before it is cast to a size (UBSan). See tools/patches/ in zupdf.
 //
 
 #include "pdfio-private.h"
@@ -75,7 +69,7 @@ pdfioObjCopy(pdfio_file_t *pdf,		// I - PDF file
   pdfio_obj_t	*dstobj;		// Destination object
   pdfio_stream_t *srcst,		// Source stream
 		*dstst;			// Destination stream
-  char		*buffer;		// Copy buffer, on the heap since copies nest
+  char		*buffer;		// Copy buffer
   ssize_t	bytes;			// Bytes read
 
 
@@ -114,9 +108,8 @@ pdfioObjCopy(pdfio_file_t *pdf,		// I - PDF file
   if (srcobj->stream_offset)
   {
     // Copy stream data...
-    if ((buffer = (char *)malloc(32768)) == NULL)
+    if ((buffer = malloc(PDFIO_BUF_SIZE)) == NULL)
     {
-      _pdfioFileError(pdf, "Unable to allocate memory for a copy buffer - %s", strerror(errno));
       pdfioObjClose(dstobj);
       return (NULL);
     }
@@ -136,7 +129,7 @@ pdfioObjCopy(pdfio_file_t *pdf,		// I - PDF file
       return (NULL);
     }
 
-    while ((bytes = pdfioStreamRead(srcst, buffer, 32768)) > 0)
+    while ((bytes = pdfioStreamRead(srcst, buffer, PDFIO_BUF_SIZE)) > 0)
     {
       if (!pdfioStreamWrite(dstst, buffer, (size_t)bytes))
       {
@@ -153,7 +146,9 @@ pdfioObjCopy(pdfio_file_t *pdf,		// I - PDF file
       return (NULL);
   }
   else
+  {
     pdfioObjClose(dstobj);
+  }
 
   return (dstobj);
 }
@@ -322,40 +317,39 @@ pdfioObjGetGeneration(pdfio_obj_t *obj)	// I - Object
 size_t					// O - Length in bytes or `0` for none
 pdfioObjGetLength(pdfio_obj_t *obj)	// I - Object
 {
-  size_t	length;			// Length of stream
+  size_t	length = 0;		// Length of stream
   pdfio_obj_t	*lenobj;		// Length object
 
 
   // Range check input...
   if (!obj || !obj->stream_offset || obj->value.type != PDFIO_VALTYPE_DICT)
-    return (0);
+    goto done;
 
   // Try getting the length, directly or indirectly
-  if ((length = _pdfioToSize(pdfioDictGetNumber(obj->value.value.dict, "Length"))) > 0)
-  {
-    PDFIO_DEBUG("pdfioObjGetLength(obj=%p) returning %lu.\n", (void *)obj, (unsigned long)length);
-    return (length);
-  }
+  if ((length = _pdfioDictGetSize(obj->value.value.dict, "Length")) > 0)
+    goto done;
 
   if ((lenobj = pdfioDictGetObj(obj->value.value.dict, "Length")) == NULL)
   {
     if (!_pdfioDictGetValue(obj->value.value.dict, "Length"))
       _pdfioFileError(obj->pdf, "Unable to get length of stream.");
-    return (0);
+    goto done;
   }
 
   if (lenobj->value.type == PDFIO_VALTYPE_NONE)
     _pdfioObjLoad(lenobj);
 
-  if (lenobj->value.type != PDFIO_VALTYPE_NUMBER || lenobj->value.value.number <= 0.0)
+  if (lenobj->value.type != PDFIO_VALTYPE_NUMBER || lenobj->value.value.number <= 0.0 || lenobj->value.value.number >= (double)SIZE_MAX || (double)(length = (size_t)lenobj->value.value.number) != lenobj->value.value.number)
   {
     _pdfioFileError(obj->pdf, "Unable to get length of stream.");
-    return (0);
+    length = 0;
   }
 
-  PDFIO_DEBUG("pdfioObjGetLength(obj=%p) returning %lu.\n", (void *)obj, (unsigned long)lenobj->value.value.number);
+  done:
 
-  return (_pdfioToSize(lenobj->value.value.number));
+  PDFIO_DEBUG("pdfioObjGetLength(obj=%p) returning %lu.\n", (void *)obj, (unsigned long)length);
+
+  return (length);
 }
 
 
@@ -514,8 +508,11 @@ _pdfioObjLoad(pdfio_obj_t *obj)		// I - Object
   // Then grab the object value...
   _pdfioTokenInit(&tb, obj->pdf, _pdfioFileConsumeCB, _pdfioFilePeekCB, obj->pdf);
 
-  _pdfioValueDelete(&obj->value);
-  memset(&obj->value, 0, sizeof(obj->value));
+  if (obj->value.type != PDFIO_VALTYPE_NONE)
+  {
+    _pdfioValueDelete(&obj->value);
+    memset(&obj->value, 0, sizeof(obj->value));
+  }
 
   if (!_pdfioValueRead(obj->pdf, obj, &tb, &obj->value, 0))
   {

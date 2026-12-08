@@ -23,8 +23,9 @@ Reads an image XObject. With \code{as = "raw"} the samples come back as
 bytes: decoded when the filter is \code{FlateDecode} or none, and as stored
 otherwise, so a JPEG (\code{DCTDecode}) image is its JPEG file, for
 \code{jpeg::readJPEG()}. zupdf decodes no JPEG itself. With \code{as = "native"},
-an 8-bit \code{DeviceRGB} or \code{DeviceGray} image (or \code{ICCBased} with 3 or 1
-components) that zupdf can decode comes back as a \code{nativeRaster}, for
+an 8-bit \code{DeviceRGB}, \code{CalRGB}, \code{DeviceGray} or \code{CalGray} image (or
+\code{ICCBased} with 3 or 1 components) that zupdf can decode comes back as a
+\code{nativeRaster}, for
 \code{\link[grid:grid.raster]{grid::grid.raster()}} or \code{\link[graphics:rasterImage]{graphics::rasterImage()}}.
 }
 \examples{

@@ -3,7 +3,7 @@
 This is a new submission.
 
 zupdf bundles the pdfio PDF library (<https://github.com/michaelrsweet/pdfio>,
-version 1.6.5, with its ttf font library) in `src/vendor/pdfio/`, so it needs
+version 1.6.7, with its ttf font library) in `src/vendor/pdfio/`, so it needs
 no system library beyond zlib, which R itself requires.
 
 ## Test environments
@@ -29,12 +29,11 @@ pdfio is Apache-2.0 with exceptions; zupdf's own code is MIT. `LICENSE.note`
 explains how the two apply, and `inst/COPYRIGHTS` reproduces pdfio's notice.
 Michael R Sweet, pdfio's author, is listed as `cph` in `Authors@R`.
 
-The vendored tree carries eighteen small patches, listed with their reasons
+The vendored tree carries thirteen small patches, listed with their reasons
 in `src/vendor/PROVENANCE`: stdio writes and exported symbols removed;
-compiler warnings, undefined behaviour, a loop and three leaks found by
-sanitizers and fuzzing fixed; dates read in UTC whatever the local time
-zone; and bounds on copying between files and on the objects a file may
-list. Each patched file carries a notice saying so, and every patch is
+compiler warnings and undefined behaviour found by sanitizers and fuzzing
+fixed; dates read in UTC whatever the local time zone; and bounds on
+copying between files and on the objects a file may list. Each patched file carries a notice saying so, and every patch is
 reported upstream (michaelrsweet/pdfio#182 to #193, and #196).
 
 `src/zpd_glyphs.h` holds the Adobe Glyph List (BSD-3-Clause), used to map

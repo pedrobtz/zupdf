@@ -154,7 +154,7 @@ static double zpd_read_stream(zpd_file *h, pdfio_stream_t *st, double max_stream
 }
 
 /* zupdf_stream(ptr, number, decode, max_stream): list(bytes, decoded,
-   filter). pdfio 1.6.5 decodes only FlateDecode; for any other filter a
+   filter). pdfio 1.6.7 decodes only FlateDecode; for any other filter a
    request to decode falls back to the stored bytes, with decoded = FALSE
    (design sections 5 and 9). */
 SEXP zupdf_stream(SEXP ptr, SEXP number, SEXP decode_, SEXP max_stream_)

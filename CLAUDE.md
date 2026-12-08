@@ -45,9 +45,9 @@ and the "patch, never justify" lesson.
 
 ## Current state
 
-**2026-10-22: Stages 0–7 done; Stage 8 in pre-flight.** pdfio 1.6.5 is
+**2026-12-08: Stages 0–7 done; Stage 8 in pre-flight.** pdfio 1.6.7 is
 vendored in `src/vendor/pdfio/` (its ttf library ships in the same tree) with
-eighteen patches (`0001` to `0018`).
+thirteen patches (`0001` to `0018`, less the five 1.6.6 made unnecessary).
 
 - **Readers:** `pdf_open()`, `pdf_close()`, `pdf_meta()`, `pdf_pages()`,
   `pdf_objects()`, `pdf_object()`, `pdf_stream()`, `pdf_page_text()`,
@@ -75,12 +75,9 @@ eighteen patches (`0001` to `0018`).
   `Version:` is `0.1.0`. `src/vendor/PROVENANCE` records the upstream pdfio
   issue each patch was reported in.
 
-Left for the submission (Stage 8, #10): a clean nightly fuzz run with patch
-0013, a last `--as-cran` run, and the submission. zupdf is not on CRAN
-(crandb, 2026-11-11). Open since then: #97, raised by `vendor-upstream.yaml`
-on 2026-11-02, reports pdfio 1.6.6 upstream and lists four published
-advisories, one of them the AES fix 1.6.5 already carries; the pin is still
-1.6.5.
+The pin moved from 1.6.5 to 1.6.7 on 2026-12-08 (#97), for the fixes and
+advisories 1.6.6 and 1.6.7 published, before the first release. Left: the
+submission.
 
 Update this section at the end of every stage.
 
@@ -95,7 +92,7 @@ one: the parent issue reaches the board only once `zupdf:1` is added to
 zupdf depended on a sibling before CRAN did: `LinkingTo: zufast (>= 0.1.0)`,
 which was on `Remotes: pedrobtz/zufast@main` until zufast reached CRAN and
 `Remotes:` was removed in Stage 8. Sibling packages that depend on zupdf:
-none. The design's pdfio pin moves from 1.6.5 to 1.7.0 in its own pull
+none. The design's pdfio pin moves from 1.6.7 to 1.7.0 in its own pull
 request when upstream tags it (design D12); `vendor-upstream.yaml` raises
 the issue.
 
@@ -152,7 +149,7 @@ src/          init.c                          registration only
               zpd_r.h                         the .Call entry points, one declaration each; statuses by name
               zpd_info.c, zpd_object.c, zpd_string.c, zpd_roundtrip.c
               Makevars                        hand-listed objects; -I vendor/pdfio -DPDFIO_NO_STDIO -D_PDFIO_PUBLIC= -D_PDFIO_PRIVATE=; -lz
-              vendor/pdfio/                   pdfio 1.6.5 and its ttf, byte-identical to the tarball plus tools/patches/
+              vendor/pdfio/                   pdfio 1.6.7 and its ttf, byte-identical to the tarball plus tools/patches/
               vendor/PROVENANCE
 tools/        update-pdfio, verify-vendor, check-symbols, patches/, pdfio-files.txt, fixtures/, gate scripts
 fuzz/         fuzz_pdf.c, fuzz_canary.c, fuzz_common.c, fuzz.h, afl-pdf.dict (not in the tarball)
@@ -281,7 +278,7 @@ These add to the shared `r-package.md` rules, or depart from it where stated.
 - The suite runs serially: no `Config/testthat/parallel`.
 - **The conformance oracles** are pdfio's own `afl-input` corpus (every case
   must open and read or be refused with a classed condition, nothing on
-  stderr; at 1.6.5 all 23 open), `pdftools::pdf_text()` after whitespace
+  stderr; at 1.6.7 all 23 open), `pdftools::pdf_text()` after whitespace
   normalisation and `qpdf` on written files, both in the `conformance` job
   only (`Suggests`). Pinned bytes under `deterministic = TRUE` in
   `fixtures/hashes.tsv` are the package's own gate. None covers rendering,
@@ -345,7 +342,7 @@ rule that the roadmap sets.
 ## Vendored native code
 
 pdfio (Apache-2.0 with an exception permitting linking against GPL2-only
-software) pinned at **v1.6.5**, upstream's latest release on 2026-10-08, with
+software) pinned at **v1.6.7**, upstream's latest release on 2026-12-08, with
 its `ttf` library (same licence), which ships inside pdfio's own release
 tarball from 1.6.0, in `src/vendor/pdfio/` with provenance in
 `src/vendor/PROVENANCE`. Re-vendor with `tools/update-pdfio <version>`,
@@ -355,7 +352,8 @@ the shared `native-code.md` rules; what follows is zupdf's.
 
 - The RFC's reading of `master` (1.7.0) is recorded in design §9 as what
   arrives when that tag exists. 1.6.5 carries the AES fix
-  GHSA-527h-2p2v-g388, the floor on the pin. 1.6.6 is out (#97).
+  GHSA-527h-2p2v-g388, the floor on the pin; 1.6.7 (#97) the PNG tRNS fix
+  GHSA-556p-f65h-4xv2, in libpng code zupdf never compiles.
 - `PROVENANCE` records the tags, the commits, the tarball checksums, the file
   lists, every patch with its reason and its upstream report, and the
   compiler warnings seen; keep `tools/update-pdfio` mechanical.
@@ -379,30 +377,26 @@ the shared `native-code.md` rules; what follows is zupdf's.
     `-Wformat-truncation` flagged.
   - `0004-undefined-behaviour` fixes what UBSan reports in pdfio: calls
     through mistyped function pointers (token, crypt and comparator
-    callbacks), a `memcpy()` from NULL and pointer arithmetic on NULL.
-  - `0005-unsigned-shifts`: the signed overflow of `byte << 24` in ttf.c and
-    the PNG reader.
+    callbacks) and pointer arithmetic on NULL.
   - `0006-dict-getstring` stops a read from rewriting a UTF-16 value as
     UTF-8.
-  - `0007-number-casts` clamps every number read from a file before it
-    becomes an integer (the fuzzer's first find).
-  - `0008-repair-loop` stops the cross-reference repair looping for ever.
-  - `0009-index-cast` clamps the `/Index` cast 0007 missed.
+  - `0007-number-casts` clamps `/W` and makes upstream's size getters
+    refuse 2^64 (the fuzzer's first find; 1.6.6 validates the rest).
+  - `0009-index-cast` clamps an `/Index` entry before it becomes an
+    object number.
+  - `0005`, `0008`, `0011`, `0012` and `0013` (shifts, a repair loop, three
+    leaks) were dropped at 1.6.7, fixed upstream in 1.6.6; numbers are not
+    reused.
   - `0010-ttf-callbacks` gives the ttf callbacks the right types.
-  - `0011-object-value-leak` frees an object's own hex-string value.
-  - `0012-trailer-value-leak` frees a trailer that is not a dictionary.
-  - `0013-objstm-value-leak` frees an object's value before an object stream
-    reads it again.
   - `0014-date-utc` converts dates without `mktime()`, since `Makevars`
     cannot detect `timegm()`.
-  - `0015-copy-depth` bounds the depth of copying between files and moves its
-    buffer off the stack.
+  - `0015-copy-depth` bounds the depth of copying between files.
   - `0016-object-limit` adds `_pdfioFileOpenMax()`, through which
     `max_objects` refuses objects as pdfio reads them.
-  - `0017-xref-shifts` builds cross-reference-stream offsets and generations
-    in unsigned types.
-  - `0018-number-checks` clamps an indirect `/Length` and checks a
-    cross-reference table's object range.
+  - `0017-xref-shifts` builds cross-reference-stream offsets in an unsigned
+    type.
+  - `0018-number-checks` makes upstream's indirect `/Length` check refuse
+    2^64.
 - Each patch adds a modification notice to the files it changes (Apache-2.0
   §4(b)); `verify-vendor` checks it. Every patch identifier is listed in
   `zupdf_info()` and asserted in `test-info.R`.

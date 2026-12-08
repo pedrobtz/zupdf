@@ -80,8 +80,9 @@ pdf_page_images <- function(pdf, i) {
 #' bytes: decoded when the filter is `FlateDecode` or none, and as stored
 #' otherwise, so a JPEG (`DCTDecode`) image is its JPEG file, for
 #' `jpeg::readJPEG()`. zupdf decodes no JPEG itself. With `as = "native"`,
-#' an 8-bit `DeviceRGB` or `DeviceGray` image (or `ICCBased` with 3 or 1
-#' components) that zupdf can decode comes back as a `nativeRaster`, for
+#' an 8-bit `DeviceRGB`, `CalRGB`, `DeviceGray` or `CalGray` image (or
+#' `ICCBased` with 3 or 1 components) that zupdf can decode comes back as a
+#' `nativeRaster`, for
 #' [grid::grid.raster()] or [graphics::rasterImage()].
 #'
 #' @inheritParams pdf_object
@@ -117,9 +118,11 @@ pdf_image <- function(pdf, n, as = c("raw", "native")) {
     cs <- info$color_space
     channels <- if (identical(cs, "ICCBased")) {
       zpd_icc_channels(pdf, d)
-    } else if (identical(cs, "DeviceRGB")) {
+    } else if (cs %in% c("DeviceRGB", "CalRGB")) {
+      # CalRGB and CalGray have the Device spaces' sample layout; only the
+      # colorimetry differs, which a nativeRaster does not carry (#79).
       3L
-    } else if (identical(cs, "DeviceGray")) {
+    } else if (cs %in% c("DeviceGray", "CalGray")) {
       1L
     } else {
       # An image mask has no colour space; Indexed, CMYK and others are

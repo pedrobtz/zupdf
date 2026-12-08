@@ -299,3 +299,45 @@ test_that("a written JPEG image reads back as its file, for jpeg::readJPEG()", {
     c(attr(x, "height"), attr(x, "width"), 3L)
   )
 })
+
+test_that("zupdf's own CalRGB and CalGray images convert to native (#79)", {
+  # pdf_image_new() from a PNG file writes, through pdfio, a /CalRGB or
+  # /CalGray colour space; the samples have the DeviceRGB and DeviceGray
+  # layout, which a nativeRaster takes without the colorimetry.
+  skip_if_not_installed("png")
+  dir <- withr::local_tempdir()
+  native_of <- function(x) {
+    path <- file.path(dir, "in.png")
+    png::writePNG(x, path)
+    w <- pdf_new()
+    img <- pdf_image_new(w, path)
+    page <- pdf_page_new(w)
+    pdf_draw_image(page, img, 72, 600, 20, 20)
+    pdf_page_end(page)
+    pdf <- pdf_open(pdf_save(w))
+    withr::defer(pdf_close(pdf))
+    n <- pdf_page_images(pdf, 1)$object
+    list(
+      cs = pdf_page_images(pdf, 1)$color_space,
+      raw = pdf_image(pdf, n, as = "raw"),
+      native = pdf_image(pdf, n, as = "native")
+    )
+  }
+  rgb <- array(0, c(1L, 2L, 3L))
+  rgb[1, 1, ] <- c(1, 0, 0)
+  rgb[1, 2, ] <- c(0, 0, 1)
+  r <- native_of(rgb)
+  expect_identical(r$cs, "CalRGB")
+  expect_identical(dim(r$native), c(1L, 2L))
+  # The oracle is png's own samples: opaque red, then opaque blue, as
+  # 0xAABBGGRR signed ints.
+  expect_identical(as.integer(r$raw), c(255L, 0L, 0L, 0L, 0L, 255L))
+  expect_identical(r$native[[1]], bitwOr(-16777216L, 255L))
+  expect_identical(r$native[[2]], bitwOr(-16777216L, bitwShiftL(255L, 16L)))
+
+  g <- native_of(matrix(c(0, 128 / 255), 1))
+  expect_identical(g$cs, "CalGray")
+  expect_identical(dim(g$native), c(1L, 2L))
+  expect_identical(as.integer(g$raw), c(0L, 128L))
+  expect_identical(bitwAnd(g$native[[2]], 255L), 128L)
+})

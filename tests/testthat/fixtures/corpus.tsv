@@ -1,6 +1,9 @@
 # What read_corpus() in helper-pdf.R gives for each afl-input and fuzz file
 # (design section 15); NA for a file pdf_open() refuses. text is the MD5 of
 # the pages' text joined by form feeds. A change that moves a row says why.
+# length-indirect-huge.pdf: from pdfio 1.6.7 an indirect /Length past any
+# size reads as 0 (pdfioObjGetLength()), where patch 0018 clamped it, so the
+# page's content stream is empty.
 file	pages	objects	text	tokens	images
 PDFBOX-1010-0.pdf	1	13	e5c00913d0113d4164250487339ececa	1560	3
 PDFBOX-1018-0.pdf	1	11	d41d8cd98f00b204e9800998ecf8427e	11	1
@@ -29,7 +32,7 @@ cmap-empty-name.pdf	1	16	5801a8550eccc208e8fde2ffdfdfbf25	675	0
 content-nan.pdf	1	4	2690c180ff359a0ab327ce48170b9c7c	70	0
 firstchar-huge.pdf	3	28	0945ba6e43b9aed2aa0af7f93080f2de	1283	0
 forms-shared.pdf	1	7	b567fcb68d8555227123ab87e255872e	2	0
-length-indirect-huge.pdf	1	18	a1a1c37f4d5d4c450bd01fdb414680e3	2481	0
+length-indirect-huge.pdf	1	18	d41d8cd98f00b204e9800998ecf8427e	0	0
 object-value-leak.pdf	1	32	d41d8cd98f00b204e9800998ecf8427e	33	0
 objstm-value-leak.pdf	1	38	d41d8cd98f00b204e9800998ecf8427e	4	0
 repair-loop.pdf	NA	NA	NA	NA	NA
