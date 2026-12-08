@@ -45,7 +45,7 @@ and the "patch, never justify" lesson.
 
 ## Current state
 
-**2026-12-08: Stages 0–7 done; Stage 8 in pre-flight.** pdfio 1.6.7 is
+**2026-12-08: Stages 0–8 done; ready to submit 0.1.0 (Pre-flight).** pdfio 1.6.7 is
 vendored in `src/vendor/pdfio/` (its ttf library ships in the same tree) with
 thirteen patches (`0001` to `0018`, less the five 1.6.6 made unnecessary).
 
@@ -76,8 +76,11 @@ thirteen patches (`0001` to `0018`, less the five 1.6.6 made unnecessary).
   issue each patch was reported in.
 
 The pin moved from 1.6.5 to 1.6.7 on 2026-12-08 (#97), for the fixes and
-advisories 1.6.6 and 1.6.7 published, before the first release. Left: the
-submission.
+advisories 1.6.6 and 1.6.7 published, before the first release. Stage 8
+(#10) closed at Pre-flight; left: the submission (#104), after which #1
+closes. `hardening.yaml` is disabled in the repository, so its fuzz, lint
+and mutation gates run only by hand (`tools/run-fuzz` needs a clang with
+libFuzzer, such as Ubuntu's, in a container on macOS).
 
 Update this section at the end of every stage.
 

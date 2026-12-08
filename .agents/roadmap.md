@@ -2,7 +2,7 @@
 
 Companion to [design.md](design.md). Section references (§) point there.
 
-**Status:** adopted 2026-10-08 from [RFC 0008](https://github.com/pedrobtz/packages/blob/main/rfcs/0008-zupdf-pdf-files.md). Stages 0–7 are done; Stage 8 is in progress (each stage's **Status:** line says where it stands).
+**Status:** adopted 2026-10-08 from [RFC 0008](https://github.com/pedrobtz/packages/blob/main/rfcs/0008-zupdf-pdf-files.md). Stages 0–8 are done; the package is ready to submit (each stage's **Status:** line says where it stands).
 
 ## Sequencing principles
 
@@ -323,7 +323,7 @@ Reusable workflows from `pedrobtz/r-actions`; the scaffold's three exist at `@v1
 
 ## Stage 8 — pkgdown site, vignettes, CRAN · S
 
-**Status:** in progress, 2026-10-22. Done on 2026-10-08: every export documented with `@return` and runnable examples; the package help page; four vignettes (*Inspecting a PDF*, *Assembling PDFs*, *Writing a report from R*, *Switching from pdftools and qpdf*); `_pkgdown.yml` with a reference index; README; `inst/WORDLIST`; `cran-comments.md`; `R CMD check --as-cran --run-donttest` 0/0/0; the `cran-extrachecks` and `review-cran-submission` skills, with every finding not tied to zufast fixed. zufast 0.1.0 reached CRAN on 2026-10-21. Pre-flight on 2026-10-22: the nightly fuzz run had found a leak from 2026-10-14 (a repaired object read again from an object stream; patch `0013-objstm-value-leak`, the input a regression fixture, #26), and a local run outside UTC showed every date read off by twice the zone's offset (pdfio's `mktime()` fallback without `HAVE_TIMEGM`; CI runs in UTC, CRAN in Europe/Vienna; patch `0014-date-utc` and a test that switches zones, #27). `Remotes:` removed, `Version: 0.1.0` with its NEWS heading, built against CRAN's zufast; pdfio 1.7.0 is not tagged, so the pin stays at 1.6.5 (D12). Left: a clean 30-minute nightly fuzz run with 0013, a last `--as-cran` run, and the submission.
+**Status:** done, 2026-12-08, apart from the submission. Deviation: the exit criterion reads "on CRAN", but the stage closes at Pre-flight, when the package is ready to submit; the submission itself is tracked by #104, and the `v0.1.0` parent #1 closes on acceptance. Done on 2026-12-08: pdfio moved from 1.6.5 to 1.6.7 before the first release for the fixes and advisories 1.6.6 and 1.6.7 published (#97, with #79 and #86, in #112); `pkg-cran-review` run on `main` and its findings fixed (single quotes only around software names in `Title` and `Description`); a 30-minute libFuzzer run over 1.6.7 clean (`tools/run-fuzz 1800` with Ubuntu clang 18 in a container, canary first: 365 259 runs, no finding), since `hardening.yaml` is disabled in the repository; `--as-cran` 0/0/0 locally and the full CI set green on `main`. Earlier, Done on 2026-10-08: every export documented with `@return` and runnable examples; the package help page; four vignettes (*Inspecting a PDF*, *Assembling PDFs*, *Writing a report from R*, *Switching from pdftools and qpdf*); `_pkgdown.yml` with a reference index; README; `inst/WORDLIST`; `cran-comments.md`; `R CMD check --as-cran --run-donttest` 0/0/0; the `cran-extrachecks` and `review-cran-submission` skills, with every finding not tied to zufast fixed. zufast 0.1.0 reached CRAN on 2026-10-21. Pre-flight on 2026-10-22: the nightly fuzz run had found a leak from 2026-10-14 (a repaired object read again from an object stream; patch `0013-objstm-value-leak`, the input a regression fixture, #26), and a local run outside UTC showed every date read off by twice the zone's offset (pdfio's `mktime()` fallback without `HAVE_TIMEGM`; CI runs in UTC, CRAN in Europe/Vienna; patch `0014-date-utc` and a test that switches zones, #27). `Remotes:` removed, `Version: 0.1.0` with its NEWS heading, built against CRAN's zufast; pdfio 1.7.0 is not tagged, so the pin stays at 1.6.5 (D12). The nightly 30-minute fuzz runs with 0013 were clean (2026-11-01 to 2026-11-04). Left: the submission.
 
 **Do**
 
@@ -337,16 +337,16 @@ Reusable workflows from `pedrobtz/r-actions`; the scaffold's three exist at `@v1
 
 ---
 
-**§19 verification**, 2026-10-22:
+**§19 verification**, 2026-10-22, rechecked 2026-12-08 at pdfio 1.6.7:
 
 | § 19 | Criterion | Verified by |
 |---|---|---|
-| 1 | installs everywhere with only R's zlib; clean `--as-cran` | `R-CMD-check.yaml` full legs (Linux, macOS x86-64 and arm64, Windows) and the R-hub containers; 0/0/1, the new-submission note |
+| 1 | installs everywhere with only R's zlib; clean `--as-cran` | `R-CMD-check.yaml` full legs (Linux, macOS, Windows release and R-devel) and the CRAN-flavour r-devel containers; 0/0/1, the new-submission note |
 | 2 | every `afl-input` case read or refused cleanly | `test-afl.R` (all 23 open, nothing on stderr); `native-checks.yaml` ASan leg |
 | 3 | text matches `pdftools`; written files open elsewhere | `conformance.yaml` (`tools/run-conformance`, word recall and `qpdf --check`) |
 | 4 | deterministic bytes across runners | `fixtures/hashes.tsv` in `test-writer.R`; `conformance.yaml` prints MD5 and zlib per runner (Stage 7 deviation) |
 | 5 | every class tested; every guard mutation-checked | `test-conditions.R`; `tools/run-mutation-check` in `hardening.yaml` |
-| 6 | 30 minutes of nightly fuzzing clean; canary seen | `hardening.yaml` nightly (`tools/run-fuzz 1800`), canary first; pending the first nightly with 0013 |
+| 6 | 30 minutes of nightly fuzzing clean; canary seen | `hardening.yaml` nightly (`tools/run-fuzz 1800`), canary first: clean with 0013 on 2026-11-01 to 2026-11-04; at 1.6.7, clean in a local 30-minute run on 2026-12-08 (365 259 runs), `hardening.yaml` being disabled |
 | 7 | vendor trees verified; only the init symbol exported | `vendor.yaml` (`tools/verify-vendor`, `tools/check-symbols`) |
 | 8 | compatibility wrappers match their originals' formals and shapes | `test-compat.R` (`formals()` against pdftools and qpdf); `conformance.yaml` |
 
