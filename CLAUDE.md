@@ -336,6 +336,9 @@ tarball must stay under 5 MB.
   fuzz seeded from `afl-input`, 120 s per push and 30 minutes nightly.
 - `conformance.yaml`, the package's own: `pdftools`, `qpdf`, cross-runner
   bytes, benchmarks.
+- `cran-release.yaml` (`cran-release.yml`) and `cran-checks.yaml`
+  (`cran-checks.yml`, `cran-accepted.yml`), the write-token jobs pinned to a
+  commit (v1.56.0): tag each submission, then close it out on acceptance.
 - `pkgdown.yaml`.
 
 Dependabot updates the GitHub Actions. Every stage touches `src/`, so stage
